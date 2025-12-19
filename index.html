@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EcoQuest - Environmental Quiz Game</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(270deg, #43cea2, #185a9d, #2ecc71, #1abc9c);
+    background-size: 800% 800%;
+    animation: gradientMove 12s ease infinite;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+h1 {
+    margin-top: 30px;
+    font-size: 2.4rem;
+    text-shadow: 0 3px 8px rgba(0,0,0,0.3);
+}
+
+#quizContainer {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 25px;
+    margin: 30px auto;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    backdrop-filter: blur(6px);
+}
+
+#question {
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+}
+
+.option {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 12px;
+    margin: 10px;
+    width: 80%;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.option:hover {
+    background: #fff;
+    color: #185a9d;
+    transform: scale(1.05);
+}
+
+#nextBtn {
+    display: none;
+    background: #fff;
+    color: #185a9d;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-top: 20px;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+#nextBtn:hover {
+    background: #43cea2;
+    color: #fff;
+}
+
+#scoreSection {
+    display: none;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    padding: 20px;
+    margin: 20px auto;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    backdrop-filter: blur(6px);
+}
+
+button {
+    outline: none;
+}
+</style>
+</head>
+<body>
+<h1>🌍 EcoQuest - Environmental Quiz</h1>
+
+<div id="quizContainer">
+    <div id="question"></div>
+    <div id="options"></div>
+    <button id="nextBtn" onclick="nextQuestion()">Next</button>
+</div>
+
+<div id="scoreSection"></div>
+
+<script>
+const QUESTIONS_PER_SET = 10;
+let currentSet = 0;
+let currentQuestion = 0;
+let score = 0;
+
+let allQuestions = [
+    // --- SET 1 ---
+    { q: "Which gas causes the greenhouse effect?", o: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Helium"], a: "Carbon Dioxide" },
+    { q: "What is the main source of renewable energy?", o: ["Coal", "Wind", "Oil", "Gas"], a: "Wind" },
+    { q: "Which process purifies water naturally?", o: ["Evaporation", "Condensation", "Filtration", "Distillation"], a: "Evaporation" },
+    { q: "Which color dustbin is for plastics?", o: ["Green", "Blue", "Red", "Yellow"], a: "Blue" },
+    { q: "Which organ is affected by air pollution?", o: ["Heart", "Liver", "Lungs", "Kidney"], a: "Lungs" },
+    { q: "Which energy is obtained from sunlight?", o: ["Solar Energy", "Wind Energy", "Hydro Energy", "Thermal Energy"], a: "Solar Energy" },
+    { q: "What is the 3R principle?", o: ["Reduce, Reuse, Recycle", "Remove, Refill, Replace", "Reuse, Repair, Restore", "Rebuild, Recover, Reuse"], a: "Reduce, Reuse, Recycle" },
+    { q: "Which one is biodegradable?", o: ["Plastic", "Glass", "Paper", "Metal"], a: "Paper" },
+    { q: "What does WWF stand for?", o: ["World Wildlife Fund", "World Water Foundation", "Wild World Federation", "World Weather Force"], a: "World Wildlife Fund" },
+    { q: "What is the main cause of acid rain?", o: ["Nitrogen oxides and sulfur dioxide", "Ozone", "Carbon monoxide", "Methane"], a: "Nitrogen oxides and sulfur dioxide" },
+
+    // --- SET 2 ---
+    { q: "Which layer protects Earth from UV rays?", o: ["Ozone layer", "Troposphere", "Stratosphere", "Exosphere"], a: "Ozone layer" },
+    { q: "Which day is celebrated as World Environment Day?", o: ["June 5", "April 22", "March 21", "July 11"], a: "June 5" },
+    { q: "Which of these is a renewable resource?", o: ["Coal", "Natural gas", "Wind", "Petrol"], a: "Wind" },
+    { q: "What is compost made from?", o: ["Plastic waste", "Organic waste", "Metal waste", "Chemical waste"], a: "Organic waste" },
+    { q: "Deforestation results in loss of?", o: ["Soil fertility", "Water level", "Biodiversity", "All of the above"], a: "All of the above" },
+    { q: "Which device measures rainfall?", o: ["Thermometer", "Rain gauge", "Barometer", "Anemometer"], a: "Rain gauge" },
+    { q: "Which of these gases is used by plants during photosynthesis?", o: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"], a: "Carbon Dioxide" },
+    { q: "Which renewable energy uses moving water?", o: ["Wind", "Hydro", "Solar", "Geothermal"], a: "Hydro" },
+    { q: "What causes water pollution?", o: ["Sewage", "Plastic", "Chemicals", "All of the above"], a: "All of the above" },
+    { q: "What can we do to save electricity?", o: ["Turn off lights", "Use more bulbs", "Run AC all day", "Use heaters"], a: "Turn off lights" },
+
+    // --- SET 3 ---
+    { q: "What happens when forests are cut down?", o: ["Less oxygen", "More animals", "More rain", "Better climate"], a: "Less oxygen" },
+    { q: "Which metal is most recyclable?", o: ["Gold", "Iron", "Aluminum", "Silver"], a: "Aluminum" },
+    { q: "What is an example of e-waste?", o: ["Mobile phone", "Paper", "Plastic bag", "Glass bottle"], a: "Mobile phone" },
+    { q: "What causes global warming?", o: ["Greenhouse gases", "Oxygen", "Water vapor", "Nitrogen"], a: "Greenhouse gases" },
+    { q: "What should we plant to stop soil erosion?", o: ["Flowers", "Trees", "Crops", "Grass"], a: "Trees" },
+    { q: "What do solar panels convert?", o: ["Sunlight to electricity", "Wind to heat", "Water to light", "Heat to gas"], a: "Sunlight to electricity" },
+    { q: "Which of these is harmful to ozone layer?", o: ["CFCs", "CO2", "O2", "N2"], a: "CFCs" },
+    { q: "Which gas do humans exhale?", o: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Helium"], a: "Carbon Dioxide" },
+    { q: "Which country hosted the first Earth Summit?", o: ["Brazil", "USA", "India", "Japan"], a: "Brazil" },
+    { q: "What can you use instead of plastic bags?", o: ["Paper bags", "Steel bags", "Wooden boxes", "None"], a: "Paper bags" },
+
+    // --- SET 4 ---
+    { q: "Which of these saves water?", o: ["Short showers", "Long showers", "Open taps", "Overflowing tanks"], a: "Short showers" },
+    { q: "What can be recycled from paper?", o: ["Cardboard", "Glass", "Metal", "Plastic"], a: "Cardboard" },
+    { q: "What is the main cause of smog?", o: ["Air pollution", "Water", "Dust", "Wind"], a: "Air pollution" },
+    { q: "What can farmers use instead of chemical fertilizers?", o: ["Compost", "Plastic", "Coal", "Petrol"], a: "Compost" },
+    { q: "Which of these is non-renewable?", o: ["Coal", "Wind", "Solar", "Hydro"], a: "Coal" },
+    { q: "What is the cleanest source of energy?", o: ["Solar", "Nuclear", "Coal", "Diesel"], a: "Solar" },
+    { q: "Why are trees called the lungs of Earth?", o: ["They give oxygen", "They give nitrogen", "They trap dust", "They give shade"], a: "They give oxygen" },
+    { q: "Which of these is not an eco-friendly habit?", o: ["Using plastic bottles", "Walking", "Cycling", "Reusing bags"], a: "Using plastic bottles" },
+    { q: "What happens when waste is not segregated?", o: ["Pollution increases", "Soil improves", "Rainfall increases", "Nothing"], a: "Pollution increases" },
+    { q: "Which of these helps save fuel?", o: ["Carpooling", "Driving alone", "Racing", "Over-speeding"], a: "Carpooling" },
+
+    // --- SET 5 (Logic & reasoning) ---
+    { q: "If every student plants one tree, what long-term effect occurs?", o: ["Increased oxygen", "Less greenery", "No change", "More deforestation"], a: "Increased oxygen" },
+    { q: "If lights are left ON all day, what happens?", o: ["Saves energy", "Wastes electricity", "Creates energy", "Cools room"], a: "Wastes electricity" },
+    { q: "Which is more eco-friendly for shopping?", o: ["Cloth bag", "Plastic bag", "Paper bag every time", "Using new bags each trip"], a: "Cloth bag" },
+    { q: "If factories reduce emissions, what will decrease?", o: ["Air pollution", "Tree growth", "Rainfall", "Oxygen level"], a: "Air pollution" },
+    { q: "If you reuse water from washing veggies for plants, you are?", o: ["Wasting water", "Reusing water", "Polluting soil", "Overwatering"], a: "Reusing water" },
+    { q: "Why should you switch off the fan when leaving a room?", o: ["Save energy", "Make noise", "Reduce oxygen", "Increase heat"], a: "Save energy" },
+    { q: "If plastic use stops, what improves?", o: ["Marine life", "Soil pollution", "All of the above", "None"], a: "All of the above" },
+    { q: "When we recycle old paper, we save?", o: ["Water and trees", "Plastic", "Oil", "Nothing"], a: "Water and trees" },
+    { q: "If vehicles use clean fuel, what reduces?", o: ["Air pollution", "Soil erosion", "Noise pollution", "Population"], a: "Air pollution" },
+    { q: "If everyone saves one unit of electricity daily, result is?", o: ["Less power demand", "No effect", "More pollution", "Less energy saved"], a: "Less power demand" }
+];
+
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+function shuffleOptions(question) {
+    shuffleArray(question.o);
+}
+shuffleArray(allQuestions);
+allQuestions.forEach(q => shuffleOptions(q));
+
+const questions = allQuestions;
+let scoreSection = document.getElementById("scoreSection");
+let questionElement = document.getElementById("question");
+let optionsElement = document.getElementById("options");
+let nextBtn = document.getElementById("nextBtn");
+
+function showQuestion() {
+    const q = questions[currentQuestion];
+    questionElement.textContent = q.q;
+    optionsElement.innerHTML = "";
+    q.o.forEach(option => {
+        const btn = document.createElement("button");
+        btn.classList.add("option");
+        btn.textContent = option;
+        btn.onclick = () => selectAnswer(option);
+        optionsElement.appendChild(btn);
+    });
+}
+function selectAnswer(selected) {
+    const q = questions[currentQuestion];
+    if (selected === q.a) score++;
+    nextBtn.style.display = "block";
+    Array.from(optionsElement.children).forEach(b => b.disabled = true);
+}
+function nextQuestion() {
+    currentQuestion++;
+    if ((currentQuestion % QUESTIONS_PER_SET) === 0) {
+        showSetResult();
+    } else {
+        nextBtn.style.display = "none";
+        showQuestion();
+    }
+}
+function showSetResult() {
+    document.getElementById("quizContainer").style.display = "none";
+    scoreSection.style.display = "block";
+    const setScore = score - (currentSet * QUESTIONS_PER_SET);
+    scoreSection.innerHTML = `
+        <h2>Set ${currentSet + 1} Complete!</h2>
+        <p>Your Score: ${setScore} / ${QUESTIONS_PER_SET}</p>
+        ${currentSet < 4 
+            ? `<button id="nextSetBtn" onclick="nextSet()">Next Set</button>` 
+            : `<h3>🎉 All Sets Complete! Total Score: ${score} / ${questions.length}</h3>
+               <button id="menuBtn" onclick="backToMenu()">Restart Quiz</button>`}
+    `;
+}
+function nextSet() {
+    currentSet++;
+    currentQuestion = currentSet * QUESTIONS_PER_SET;
+    document.getElementById("quizContainer").style.display = "block";
+    scoreSection.style.display = "none";
+    showQuestion();
+}
+function backToMenu() {
+    currentSet = 0;
+    currentQuestion = 0;
+    score = 0;
+    shuffleArray(allQuestions);
+    allQuestions.forEach(q => shuffleOptions(q));
+    document.getElementById("quizContainer").style.display = "block";
+    scoreSection.style.display = "none";
+    showQuestion();
+}
+showQuestion();
+</script>
+</body>
+</html>
